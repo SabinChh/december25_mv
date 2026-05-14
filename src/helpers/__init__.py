@@ -19,8 +19,8 @@ def read_csv(filename):
 
 def merge_data(list1, list2):
     joined_ids = []
+    combined_list = []
     for row in list1:
-        combined_list = []
         for row2 in list2:
             if row[0] == row2[0] and row[0] not in joined_ids:
                 combined_list.append(row + row2[1:])
