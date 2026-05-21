@@ -28,7 +28,7 @@ def update_stock(input_list):
     return input_list
 
 def check_stock_levels(input_list):
-    low_stock = ()
+    low_stock = []
     low_stock.append(input_list[0])
     with open(f'src/data/reorder.csv', 'w+', newline='') as reorder_file:
         fieldnames = ['product_id', 'date']
