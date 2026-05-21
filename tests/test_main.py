@@ -2,7 +2,7 @@ import csv
 import os
 import pytest
 
-from helpers import read_csv, merge_data
+from helpers import read_csv, merge_data, update_stock, check_stock_levels, write_data
 
 @pytest.fixture(scope="module")
 def stock_file():
@@ -24,7 +24,7 @@ def sales_file():
         fieldnames = ['product_id', 'sales', 'date']
         sales_writer = csv.DictWriter(sales_file, fieldnames=fieldnames)
         sales_writer.writeheader()
-        sales_writer.writerow({'product_id': '123', 'sales': '5', 'date': '01/01/2000'})
+        sales_writer.writerow({'product_id': '123', 'sales': '5', 'date': '01/01/2024'})
     yield
     os.remove('sales_data.csv')
 
@@ -61,7 +61,6 @@ def test_read_sales_csv(sales_file):
     assert sales_data[1][0] == expected_id
     assert sales_data[1][1] == expected_quantity
 
-
 def test_datasets_merged(stock_file, sales_file):
     # Arrange - set up input and expected output
     stock_data = read_csv('stock_data.csv')
@@ -75,3 +74,75 @@ def test_datasets_merged(stock_file, sales_file):
     # Assert
     assert len(merged_data[0]) == expected_columns
     assert merged_data[1][9] == expected_quantity
+
+def test_values_subtracted(stock_file, sales_file):
+    # Arrange - set up input and expected output
+    stock_data = read_csv('stock_data.csv')
+    sales_data = read_csv('sales_data.csv')
+    merged_data = merge_data(stock_data, sales_data)
+    expected_quantity = 5
+
+    # Act
+    processed_data = update_stock(merged_data)
+
+    # Assert
+    assert processed_data[1][2] == expected_quantity
+
+def test_low_stock_identified(stock_file, sales_file):
+    # Arrange - set up input and expected output
+    stock_data = read_csv('stock_data.csv')
+    sales_data = read_csv('sales_data.csv')
+    merged_data = merge_data(stock_data, sales_data)
+    merged_data[1][-2] = 15
+    processed_data = update_stock(merged_data)
+    expected_id = 123
+
+    # Act
+    low_stock = check_stock_levels(processed_data)
+
+    # Assert
+    assert low_stock[1][0] == expected_id
+
+def test_write_csv(stock_file, sales_file):
+    # Arrange - set up input and expected output
+    stock_data = read_csv('stock_data.csv')
+    sales_data = read_csv('sales_data.csv')
+    merged_data = merge_data(stock_data, sales_data)
+    processed_data = update_stock(merged_data)
+    expected_date = '01_01_2024'
+
+    # Act
+    write_data(processed_data)
+
+    # Assert
+    assert os.path.exists(f'src/data/stock_data_{expected_date}.csv')
+    os.remove(f'src/data/stock_data_{expected_date}.csv')
+
+def test_date_updated(stock_file, sales_file):
+    # Arrange - set up input and expected output
+    stock_data = read_csv('stock_data.csv')
+    sales_data = read_csv('sales_data.csv')
+    merged_data = merge_data(stock_data, sales_data)
+    
+    expected_date = '01/01/2024'
+
+    # Act
+    processed_data = update_stock(merged_data)
+
+    # Assert
+    assert processed_data[1][4] == expected_date
+
+def test_write_reorder_file(stock_file, sales_file):
+    # Arrange - set up input and expected output
+    stock_data = read_csv('stock_data.csv')
+    sales_data = read_csv('sales_data.csv')
+    merged_data = merge_data(stock_data, sales_data)
+    merged_data[1][-2] = 15
+    
+    # Act
+    check_stock_levels(update_stock(merged_data))
+
+    # Assert
+    assert os.path.exists(f'src/data/reorder.csv')
+    assert os.path.getsize(f'src/data/reorder.csv') > 0
+    os.remove(f'src/data/reorder.csv')
