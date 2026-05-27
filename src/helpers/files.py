@@ -19,3 +19,16 @@ def merge_data(list1, list2):
             combined_list.append(row)
             joined_ids.append(row[0])
     return combined_list
+
+def write_data(data):
+    date = data[1][-1].replace('/','_')
+    with open(f'src/data/stock_data_{date}.csv', 'w+', newline='') as stock_file:
+        fieldnames = ['product_id', 'manufacturer_name', 'quantity_in_stock', 'supplier_contact',
+                      'last_stock_update', 'price_per_unit', 'category', 'location_in_warehouse', 'reorder_threshold']
+        stock_writer = csv.DictWriter(stock_file, fieldnames=fieldnames)
+        stock_writer.writeheader()
+        for item in data[1:]:
+            stock_writer.writerow({'product_id' : item[0], 'manufacturer_name' : item[1],'quantity_in_stock' : item[2],
+                                   'supplier_contact' : item[3], 'last_stock_update' : item[4],
+                                   'price_per_unit': item[5], 'category' : item[6], 'location_in_warehouse' : item[7], 
+                                   'reorder_threshold': item[8]})

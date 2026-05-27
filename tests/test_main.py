@@ -2,7 +2,8 @@ import csv
 import os
 import pytest
 
-from helpers import read_csv, merge_data, update_stock, check_stock_levels, write_data
+from helpers.files import read_csv, merge_data, write_data
+from helpers.stock import update_stock, check_stock_levels
 
 @pytest.fixture(scope="module")
 def stock_file():
