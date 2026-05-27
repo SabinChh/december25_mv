@@ -1,7 +1,8 @@
 import sys
 from pathlib import Path
 
-from helpers import merge_data, read_csv, update_stock
+from helpers.files import merge_data, read_csv
+from helpers.stock import update_stock
 
 def main():
     base_dir = Path(__file__).parent
