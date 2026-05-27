@@ -1,5 +1,4 @@
 import csv
-import os
 
 def read_csv(filename):
     with open(filename, 'r') as file:

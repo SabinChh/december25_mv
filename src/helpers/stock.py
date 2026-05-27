@@ -1,3 +1,7 @@
+import csv
+import os
+
+
 def update_stock(input_list):
     for row in input_list[1:]:
         if len(row) == 11:
