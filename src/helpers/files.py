@@ -1,25 +1,15 @@
 import csv
-
-from pandas import DataFrame
+import os
 
 def read_csv(filename):
     with open(filename, 'r') as file:
         data_reader = csv.reader(file)
         data = [[int(item) if item.isnumeric() else item for item in row] for row in data_reader]
-        # new_data = []
-        # for row in data_reader:
-        #    new_row = []
-        #    for item in row:
-        #        if item.isnumeric():
-        #            new_row.append(int(item))
-        #        else:
-        #            new_row.append(item)
-        #    new_data.append(new_row)
     return data
 
 def merge_data(list1, list2):
-    joined_ids = []
     combined_list = []
+    joined_ids = []
     for row in list1:
         for row2 in list2:
             if row[0] == row2[0] and row[0] not in joined_ids:
