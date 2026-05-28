@@ -4,6 +4,8 @@ from pathlib import Path
 from helpers.files import merge_data, read_csv
 from helpers.stock import update_stock
 
+print ("Running the Code")
+
 def main():
     base_dir = Path(__file__).parent
     stock_data = read_csv(base_dir / "data/stock_data.csv")
